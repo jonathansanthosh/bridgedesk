@@ -27,7 +27,7 @@ Browser (web/)  -- Bearer token -->  API (api/)  -- service key -->  Supabase Po
 
 - `web/` is a Vite + React application. It stores the session token in `localStorage` under `bridgedesk_token` and sends `Authorization: Bearer …` on every API call. It does not contain a Supabase client or key.
 - `api/` is an Express application. It is the only process that reads or writes the database. Passwords are bcrypt hashes. The token stored in the database is the SHA-256 hash of the bearer token, and a session lasts 7 days. Logout deletes that row.
-- Locally, Vite proxies `/api` to `http://localhost:4000`. In production, `VITE_API_URL` is the API origin.
+- Locally, Vite proxies `/api` to `http://localhost:4000`. The deployed web app is https://bridgedesk-web.vercel.app/, and its `VITE_API_URL` is https://bridgedesk-indol.vercel.app.
 
 The API also accepts paths with the `/api` prefix stripped, which is what a Vercel rewrite sometimes does. `GET /api/health` checks that the SLA settings row is readable.
 
@@ -479,15 +479,15 @@ All routes are under `/api`. Authenticated routes expect the bearer token. Error
 
 ## 10. Deploying
 
-Two Vercel projects, one repository.
+The running app is https://bridgedesk-web.vercel.app/. Its API is https://bridgedesk-indol.vercel.app. Both are Vercel projects from this repository. Seeded accounts and `Password123!` work on the deployed site.
 
-**API.** Root directory `api`. Leave the build command empty. The function file `api/[...path].ts` inside that directory exports the Express app. Environment:
+**API.** Root directory `api`. Leave the build command empty. The function file `api/[...path].ts` inside that directory exports the Express app. `api/vercel.json` rewrites `/api/:path*` onto that function, so `/api/auth/login` and the other nested routes reach Express. A single segment such as `/api/health` is the only path the catch-all receives without that rewrite. Environment:
 
 - `SUPABASE_URL`
 - `SUPABASE_SECRET_KEY` if the project has one; otherwise `SUPABASE_PUBLISHABLE_KEY`
-- `WEB_ORIGIN` set to the web origin, no trailing slash
+- `WEB_ORIGIN` set to `https://bridgedesk-web.vercel.app`, no trailing slash
 
-**Web.** Root directory `web`, build `npm run build`, output `dist`. `VITE_API_URL` is the API origin with no trailing slash. Change it and redeploy; Vite reads it at build time. `vercel.json` sends every path to `index.html` so refresh works on `/tickets/T-105` and the rest.
+**Web.** Root directory `web`, build `npm run build`, output `dist`. `VITE_API_URL` is `https://bridgedesk-indol.vercel.app` with no trailing slash. Change it and redeploy; Vite reads it at build time. `vercel.json` sends every path to `index.html` so refresh works on `/tickets/T-105` and the rest.
 
 The browser will refuse requests if the web origin is missing from `WEB_ORIGIN`. Localhost ports 5173 on both `localhost` and `127.0.0.1` are always allowed in addition to that variable.
 

@@ -4,6 +4,8 @@ Bridgedesk is one ticket desk for customer support and engineering. A request st
 
 The browser never talks to the database. The web app calls the API, and only the API uses Supabase.
 
+The deployed app is https://bridgedesk-web.vercel.app/. Sign in there with the seeded accounts below. The API for that site is https://bridgedesk-indol.vercel.app (`/api/health`).
+
 Day-to-day use, the state machine, the requirements map, and a click-by-click test guide are in [docs/POST_IMPLEMENTATION.md](docs/POST_IMPLEMENTATION.md).
 
 ## Run locally
@@ -64,14 +66,19 @@ The Supabase project already has `migrations/0001_initial_schema.sql` applied, i
 
 ## Deploy on Vercel
 
-Use two projects from this repository.
+The live pair is already deployed from this repository:
 
-**API project.** Root directory `api`. No build command. Vercel serves `api/api/[...path].ts`, which is the Express app. Set:
+| Project | Vercel root | URL |
+| --- | --- | --- |
+| Web | `web` | https://bridgedesk-web.vercel.app |
+| API | `api` | https://bridgedesk-indol.vercel.app |
+
+**API project.** Root directory `api`. No build command. Vercel serves `api/api/[...path].ts`, which is the Express app. `api/vercel.json` rewrites `/api/:path*` to that function so nested paths such as `/api/auth/login` reach it. Set:
 
 - `SUPABASE_URL`
 - `SUPABASE_SECRET_KEY` when you have one, otherwise `SUPABASE_PUBLISHABLE_KEY`
-- `WEB_ORIGIN` to the web origin, with no trailing slash (comma-separate extra origins if needed)
+- `WEB_ORIGIN` to `https://bridgedesk-web.vercel.app` (no trailing slash; comma-separate extra origins if needed)
 
-**Web project.** Root directory `web`. Build command `npm run build`, output `dist`. Set `VITE_API_URL` to the API origin with no trailing slash, then redeploy the web project so the value is baked into the bundle. `web/vercel.json` already rewrites routes to `index.html`.
+**Web project.** Root directory `web`. Build command `npm run build`, output `dist`. Set `VITE_API_URL` to `https://bridgedesk-indol.vercel.app` with no trailing slash, then redeploy the web project so the value is baked into the bundle. `web/vercel.json` already rewrites routes to `index.html`.
 
 Do not put a Supabase key in the web project.
