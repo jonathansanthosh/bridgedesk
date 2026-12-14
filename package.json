@@ -1,0 +1,14 @@
+{
+  "name": "bridgedesk",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,green \"npm run dev --prefix api\" \"npm run dev --prefix web\"",
+    "check": "npm run check --prefix api && npm run typecheck --prefix web",
+    "test:e2e": "playwright test --config e2e/playwright.config.ts",
+    "test:e2e:case": "playwright test --config e2e/playwright.config.ts -g"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "concurrently": "^9.1.2"
+  }
+}

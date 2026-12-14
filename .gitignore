@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.vercel/
+*.log
+.env
+api/.env
+web/.env
+.DS_Store
+~$*
+test-results/
+playwright-report/
+blob-report/
+e2e/.auth/
